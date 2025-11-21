@@ -1,0 +1,306 @@
+ <!-- File: index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <!-- Favicons (optional, can be updated) -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><text y=%2217%22 font-size=%2218%22>📘</text></svg>">
+  <title>BIS</title>
+  <link rel="stylesheet" href="style.css">
+  
+  </style>
+</head>
+<body>
+  <header>
+
+    <div class="Name">  
+
+
+        <img src="images/logo.png" alt="BIS">
+          <h1><strong> BEDER </strong> </h1>
+      </div> 
+      <div class="SecName"> <h1> INTERNATIONAL SCHOOL</h1> </div>
+
+    <div class="Motto">
+<h2> We Learn Today, Lead Tomorrow </h2></div>
+    
+</head>
+<body>
+    <header>
+      
+
+<div class="madaxyo">
+     <nav>
+      <ul>
+        <li><a href="talk.html" onclick="navigate('classes')">Chat</a></li>
+        <li><a href="#programs" onclick="navigate('programs')">Learning Programs</a></li>
+        <li><a href="#students" onclick="navigate('students')">Students</a></li>
+        <li><a href="#teachers" onclick="navigate('teachers')">Teachers</a></li>
+        <li><a href="#contact" onclick="navigate('contact')">Contact</a></li>
+        <li><a href="#" onclick="renderLogin()">Login</a></li>
+      </ul>
+    </nav>
+    
+</div>
+
+
+        <div class="container">
+            <div class="header-content">
+                <div class="logo-container">
+                    <div class="logo-preview">                       
+                        <img id="header-logo" src="images/logo.png" alt="Beder International Schools Logo"> 
+                      
+                      </div>
+                      <div class="karibu"> <h1> <p>Welcome to Our School</p> </h1> </div>
+                      <p>We Learn Today, Lead Tomorrow</p>
+                   
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="profile-section">
+            <h2 class="section-title">Profile Settings</h2>
+            
+            <div id="message" class="message"></div>
+            
+            <div class="logo-management">
+                <div class="logo-preview-large">
+                    <div class="logo-display">
+                        <img id="current-logo" src="placeholder-logo.png" alt="Current Logo">
+                    </div>
+                    <div class="logo-actions">
+                        <button id="delete-logo-btn" class="btn btn-danger">Delete Logo</button>
+                    </div>
+                </div>
+                
+                <div class="logo-form">
+                    <form id="logo-upload-form" enctype="multipart/form-data">
+                        <div class="form-group">
+                            <label for="logo-file">Upload New Logo</label>
+                            <input type="file" id="logo-file" name="logo" accept="image/*" required>
+                            <small>Recommended: Square image, minimum 500x500 pixels, PNG or JPG format</small>
+                        </div>
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-primary">Upload Logo</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+   
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const logoUploadForm = document.getElementById('logo-upload-form');
+            const deleteLogoBtn = document.getElementById('delete-logo-btn');
+            const currentLogo = document.getElementById('current-logo');
+            const headerLogo = document.getElementById('header-logo');
+            const messageDiv = document.getElementById('message');
+            
+            // Function to show messages
+            function showMessage(message, type) {
+                messageDiv.textContent = message;
+                messageDiv.className = 'message';
+                messageDiv.classList.add(`message-${type}`);
+                messageDiv.style.display = 'block';
+                
+                // Hide message after 5 seconds
+                setTimeout(() => {
+                    messageDiv.style.display = 'none';
+                }, 5000);
+            }
+            
+            // Handle logo upload form submission
+            logoUploadForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const fileInput = document.getElementById('logo-file');
+                const file = fileInput.files[0];
+                
+                if (!file) {
+                    showMessage('Please select a logo file to upload.', 'error');
+                    return;
+                }
+                
+                // Check file type
+                if (!file.type.match('image.*')) {
+                    showMessage('Please select a valid image file (PNG, JPG, mp4, mp3, etc.).', 'error');
+                    return;
+                }
+                
+                // Check file size (max 2MB)
+                if (file.size > 2 * 1024 * 1024) {
+                    showMessage('File size must be less than 5MB.', 'error');
+                    return;
+                }
+                
+                // In a real application, you would send the file to the server here
+                // For this demo, we'll simulate the upload process
+                
+                // Create a preview of the uploaded image
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    currentLogo.src = e.target.result;
+                    headerLogo.src = e.target.result;
+                    showMessage('Logo uploaded successfully thank you dear user!', 'success');
+                    
+                    // Reset the form
+                    logoUploadForm.reset();
+                };
+                reader.readAsDataURL(file);
+            });
+            
+            // Handle logo deletion
+            deleteLogoBtn.addEventListener('click', function() {
+                if (confirm('Are you sure you want to delete the current logo?')) {
+                    // In a real application, you would send a request to the server here
+                    // For this demo, we'll just reset to the placeholder
+                    currentLogo.src = 'placeholder-logo.png';
+                    headerLogo.src = 'placeholder-logo.png';
+                    showMessage('Logo deleted successfully!', 'success');
+                }
+            });
+        });
+    </script>
+  
+  </header>
+  <main id="app"></main>
+  <div class="floating-buttons hidden" id="authButtons">
+    <button id="postButton" onclick="renderPostForm()">+</button>
+    <button id="chat.html" onclick="renderChat()">💬</button>
+  </div>
+
+ <div class="school-info">
+                <h2 class="section-title">School Information</h2>
+
+                 <div class="poster">
+
+    <div class="media-container">
+        <h2>School Preview</h2>
+        <video id="promo-video" controls>
+            <source src="Videos/Asmahan.mp4" type="video/mp4">
+            <source src="Videos/Asmahan.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+        <div class="controls">
+            <button onclick="document.getElementById('promo-video').play()">Play</button>
+            <button onclick="document.getElementById('promo-video').pause()">Pause</button>
+        </div>
+        <div class="caption">Beder International Schools.
+          <br>We learn today, lead tomorrow.</div>
+        </div>
+
+    </div>
+                <div class="info-grid">
+                    <div class="info-card">
+                        <h3>About Us</h3>
+                        <p>Beder International Schools provide world-class education with a focus on holistic development and global citizenship.</p>
+                    </div>
+                    <div class="info-card">
+                        <h3> Contact Information</h3>
+                        <p>Mogadishu</p>
+                        <p>Phone: <a href="wa.me//252611235302"> +252611235302 </a> </p>
+                        <p>Phone: <a href="wa.me//252611235302">+252614762026 </a> </p>
+                        <p>Email: <a href="index.html">  info@beder.edu </a> </p>
+
+
+                        <div class="social"> 
+
+
+                             <ul class="social-links" aria-label="Social media">
+        <li>
+          <a href="https://www.facebook.com/share/1AFZxLKkyT/" target="_blank" rel="noopener noreferrer" aria-label="Beder on Facebook">
+            <!-- Facebook SVG -->
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M22 12.07C22 6.48 17.52 2 11.93 2S1.86 6.48 1.86 12.07c0 4.99 3.66 9.13 8.44 9.88v-6.99h-2.54v-2.89h2.54V9.41c0-2.5 1.49-3.88 3.77-3.88 1.09 0 2.23.2 2.23.2v2.45h-1.25c-1.23 0-1.61.77-1.61 1.56v1.87h2.74l-.44 2.89h-2.3v6.99c4.78-.75 8.44-4.9 8.44-9.88z"></path>
+            </svg>
+            <span class="sr-only">Facebook</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://x.com/BEDR_INTSCHOOLS" target="_blank" rel="noopener noreferrer" aria-label="Beder on X">
+            <!-- X (formerly Twitter) SVG -->
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M20.95 7.58c.01.14.01.28.01.42 0 4.3-3.27 9.26-9.26 9.26-1.84 0-3.55-.54-4.99-1.48.26.03.52.04.79.04 1.52 0 2.92-.52 4.03-1.39-1.42-.03-2.62-.96-3.03-2.24.2.04.41.07.63.07.3 0 .6-.04.88-.12-1.48-.3-2.6-1.6-2.6-3.17v-.04c.44.24.95.38 1.49.4-1.02-.68-1.7-1.84-1.7-3.16 0-.69.19-1.33.52-1.88 1.86 2.28 4.65 3.79 7.79 3.95-.06-.23-.09-.47-.09-.71 0-1.72 1.4-3.12 3.12-3.12.9 0 1.71.38 2.28.99.71-.14 1.37-.4 1.97-.76-.23.72-.72 1.32-1.35 1.7.62-.07 1.21-.24 1.76-.48-.41.61-.93 1.15-1.52 1.58z"></path>
+            </svg>
+            <span class="sr-only">X</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://www.instagram.com/beder_international_schools" target="_blank" rel="noopener noreferrer" aria-label="Beder on Instagram">
+            <!-- Instagram SVG -->
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm5 6.2a4.8 4.8 0 1 0 0 9.6 4.8 4.8 0 0 0 0-9.6zm6.2-.9a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4zM12 9.6a2.4 2.4 0 1 1 0 4.8 2.4 2.4 0 0 1 0-4.8z"></path>
+            </svg>
+            <span class="sr-only">Instagram</span>
+          </a>
+        </li>
+      </ul>
+                            
+                        
+                        </div>
+
+ 
+      
+    
+                    </div>
+
+                    
+                    <div class="info-card">
+                        <h3>Academic Programs</h3>
+                        <p>We offer IB, American, and British curriculum options for students from kindergarten through high school.</p>
+                    </div>
+                </div>
+            </div>
+
+
+            <div>
+
+
+                
+
+
+            </div>
+
+   <footer class="main-footer">
+<span>
+
+    
+</span>
+    
+<strong>Copyright &copy; 2024 - 
+
+  <span id="year"></span>
+
+  <script>
+    document.getElementById("year").innerHTML=new Date().getFullYear();
+  </script>
+
+  <a href="index.html"  >BEDER INTERNATIONAL SCHOOLS</a>  </strong>
+
+<strong>All rights reserved.</strong>
+<div class="float-right d-none d-sm-inline-block">
+ 
+</div>
+</footer>
+
+
+
+
+
+  <script src="app.js" >
+   
+  </script>
+</body>
+</html>

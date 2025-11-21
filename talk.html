@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 900px;
+            height: 90vh;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 30%;
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .profile-img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #3498db;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            margin-right: 15px;
+        }
+
+        .profile-info h3 {
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .profile-info p {
+            font-size: 12px;
+            color: #ecf0f1;
+        }
+
+        .contacts {
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        .contact {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .contact:hover {
+            background: #34495e;
+        }
+
+        .contact.active {
+            background: #3498db;
+        }
+
+        .contact-img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #7f8c8d;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 16px;
+            margin-right: 15px;
+        }
+
+        .contact-info h4 {
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .contact-info p {
+            font-size: 12px;
+            color: #bdc3c7;
+        }
+
+        /* Chat Area Styles */
+        .chat-area {
+            width: 70%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            padding: 20px;
+            border-bottom: 1px solid #ecf0f1;
+            display: flex;
+            align-items: center;
+        }
+
+        .chat-header-info {
+            margin-left: 15px;
+        }
+
+        .chat-header-info h3 {
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .chat-header-info p {
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+
+        .messages {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+
+        .message {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            margin-bottom: 15px;
+            position: relative;
+            line-height: 1.4;
+        }
+
+        .received {
+            background: white;
+            border-top-left-radius: 5px;
+            align-self: flex-start;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .sent {
+            background: #3498db;
+            color: white;
+            border-top-right-radius: 5px;
+            align-self: flex-end;
+            margin-left: auto;
+        }
+
+        .message-time {
+            font-size: 11px;
+            margin-top: 5px;
+            opacity: 0.7;
+            text-align: right;
+        }
+
+        .file-message {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            margin-top: 5px;
+        }
+
+        .file-icon {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+
+        .file-info {
+            flex-grow: 1;
+        }
+
+        .file-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .file-size {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        .download-btn {
+            background: rgba(255, 255, 255, 0.3);
+            border: none;
+            border-radius: 5px;
+            padding: 5px 10px;
+            color: white;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .location-message {
+            padding: 10px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            margin-top: 5px;
+        }
+
+        .location-icon {
+            margin-right: 5px;
+        }
+
+        /* Input Area Styles */
+        .input-area {
+            padding: 20px;
+            border-top: 1px solid #ecf0f1;
+            display: flex;
+            align-items: center;
+        }
+
+        .message-input {
+            flex-grow: 1;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 30px;
+            outline: none;
+            font-size: 14px;
+            margin-right: 10px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: #3498db;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background 0.3s;
+        }
+
+        .action-btn:hover {
+            background: #2980b9;
+        }
+
+        .send-btn {
+            background: #2ecc71;
+        }
+
+        .send-btn:hover {
+            background: #27ae60;
+        }
+
+        /* File Upload Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #7f8c8d;
+        }
+
+        .file-types {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .file-type {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px;
+            border: 2px dashed #ddd;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .file-type:hover {
+            border-color: #3498db;
+            background: #f8f9fa;
+        }
+
+        .file-type i {
+            font-size: 32px;
+            margin-bottom: 10px;
+            color: #3498db;
+        }
+
+        .gps-btn {
+            background: #e74c3c;
+        }
+
+        .gps-btn:hover {
+            background: #c0392b;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .chat-container {
+                flex-direction: column;
+                height: 95vh;
+            }
+            
+            .sidebar {
+                width: 100%;
+                max-height: 30%;
+            }
+            
+            .chat-area {
+                width: 100%;
+                flex-grow: 1;
+            }
+            
+            .file-types {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="profile">
+                <div class="profile-img">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="profile-info">
+                    <h3>Teacher Sadaq</h3>
+                    <p>Online</p>
+                </div>
+            </div>
+            
+            <div class="contacts">
+                <div class="contact active">
+                    <div class="contact-img" style="background: #e74c3c;">
+                        <i class="fas fa-user-friends"></i>
+                    </div>
+                    <div class="contact-info">
+                        <h4>Collaboration Team</h4>
+                        <p>You: See you at the meeting!</p>
+                    </div>
+                </div>
+                
+                <div class="contact">
+                    <div class="contact-img" style="background: #3498db;">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="contact-info">
+                        <h4>Teacher Amran</h4>
+                        <p>Sent a document</p>
+                    </div>
+                </div>
+                
+                <div class="contact">
+                    <div class="contact-img" style="background: #2ecc71;">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="contact-info">
+                        <h4>Teacher Tarmidhi</h4>
+                        <p>Thanks for the files!</p>
+                    </div>
+                </div>
+                
+                <div class="contact">
+                    <div class="contact-img" style="background: #f39c12;">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="contact-info">
+                        <h4>Design Team</h4>
+                        <p>Lisa: New assets uploaded</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Chat Area -->
+        <div class="chat-area">
+            <div class="chat-header">
+                <div class="contact-img" style="background: #e74c3c;">
+                    <i class="fas fa-user-friends"></i>
+                </div>
+                <div class="chat-header-info">
+                    <h3>Team Collaboration</h3>
+                    <p>Teacher Ilyas, Sarah, Macalin Abdirahman, and 3 others</p>
+                </div>
+            </div>
+            
+            <div class="messages" id="messages">
+                <div class="message received">
+                    <p>Hey team! I've uploaded the project requirements document.</p>
+                    <div class="file-message">
+                        <i class="fas fa-file-pdf file-icon" style="color: #e74c3c;"></i>
+                        <div class="file-info">
+                            <div class="file-name">Project_Requirements.pdf</div>
+                            <div class="file-size">2.4 MB</div>
+                        </div>
+                        <button class="download-btn"><i class="fas fa-download"></i></button>
+                    </div>
+                    <div class="message-time">10:24 AM</div>
+                </div>
+                
+                <div class="message sent">
+                    <p>Thanks! I'll review it. Here's the budget spreadsheet.</p>
+                    <div class="file-message">
+                        <i class="fas fa-file-excel file-icon" style="color: #2ecc71;"></i>
+                        <div class="file-info">
+                            <div class="file-name">Budget_Plan.xlsx</div>
+                            <div class="file-size">1.1 MB</div>
+                        </div>
+                        <button class="download-btn"><i class="fas fa-download"></i></button>
+                    </div>
+                    <div class="message-time">10:28 AM</div>
+                </div>
+                
+                <div class="message received">
+                    <p>I've added some design mockups. Let me know what you think.</p>
+                    <div class="file-message">
+                        <i class="fas fa-file-image file-icon" style="color: #3498db;"></i>
+                        <div class="file-info">
+                            <div class="file-name">Design_Mockups.png</div>
+                            <div class="file-size">3.7 MB</div>
+                        </div>
+                        <button class="download-btn"><i class="fas fa-download"></i></button>
+                    </div>
+                    <div class="message-time">10:35 AM</div>
+                </div>
+                
+                <div class="message sent">
+                    <p>Meeting location for tomorrow:</p>
+                    <div class="location-message">
+                        <i class="fas fa-map-marker-alt location-icon" style="color: #e74c3c;"></i>
+                        <span>123 Business Ave, Downtown</span>
+                    </div>
+                    <div class="message-time">10:40 AM</div>
+                </div>
+            </div>
+            
+            <div class="input-area">
+                <input type="text" class="message-input" placeholder="Type a message...">
+                <div class="action-buttons">
+                    <button class="action-btn" id="attach-btn">
+                        <i class="fas fa-paperclip"></i>
+                    </button>
+                    <button class="action-btn gps-btn" id="location-btn">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </button>
+                    <button class="action-btn send-btn" id="send-btn">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- File Upload Modal -->
+    <div class="modal" id="file-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Send File</h2>
+                <button class="close-btn" id="close-modal">&times;</button>
+            </div>
+            
+            <div class="file-types">
+                <div class="file-type" data-type="image">
+                    <i class="fas fa-file-image"></i>
+                    <span>Image</span>
+                </div>
+                
+                <div class="file-type" data-type="pdf">
+                    <i class="fas fa-file-pdf"></i>
+                    <span>PDF</span>
+                </div>
+                
+                <div class="file-type" data-type="docx">
+                    <i class="fas fa-file-word"></i>
+                    <span>Document</span>
+                </div>
+                
+                <div class="file-type" data-type="xlsx">
+                    <i class="fas fa-file-excel"></i>
+                    <span>Spreadsheet</span>
+                </div>
+            </div>
+            
+            <input type="file" id="file-input" style="display: none;">
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const messagesContainer = document.getElementById('messages');
+        const messageInput = document.querySelector('.message-input');
+        const sendButton = document.getElementById('send-btn');
+        const attachButton = document.getElementById('attach-btn');
+        const locationButton = document.getElementById('location-btn');
+        const fileModal = document.getElementById('file-modal');
+        const closeModal = document.getElementById('close-modal');
+        const fileInput = document.getElementById('file-input');
+        const fileTypes = document.querySelectorAll('.file-type');
+        
+        // Event Listeners
+        sendButton.addEventListener('click', sendMessage);
+        messageInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+        
+        attachButton.addEventListener('click', function() {
+            fileModal.style.display = 'flex';
+        });
+        
+        closeModal.addEventListener('click', function() {
+            fileModal.style.display = 'none';
+        });
+        
+        locationButton.addEventListener('click', sendLocation);
+        
+        // Close modal when clicking outside
+        window.addEventListener('click', function(e) {
+            if (e.target === fileModal) {
+                fileModal.style.display = 'none';
+            }
+        });
+        
+        // File type selection
+        fileTypes.forEach(type => {
+            type.addEventListener('click', function() {
+                const fileType = this.getAttribute('data-type');
+                fileInput.accept = getAcceptAttribute(fileType);
+                fileInput.click();
+                fileModal.style.display = 'none';
+            });
+        });
+        
+        // Handle file selection
+        fileInput.addEventListener('change', function() {
+            if (this.files.length > 0) {
+                sendFile(this.files[0]);
+            }
+        });
+        
+        // Functions
+        function sendMessage() {
+            const message = messageInput.value.trim();
+            if (message === '') return;
+            
+            addMessage(message, 'sent', 'text');
+            messageInput.value = '';
+            
+            // Simulate reply after 1 second
+            setTimeout(() => {
+                const replies = [
+                    "Thanks for the update!",
+                    "I'll review this and get back to you.",
+                    "Great, let's discuss this in our next meeting.",
+                    "Can you share more details about this?"
+                ];
+                const randomReply = replies[Math.floor(Math.random() * replies.length)];
+                addMessage(randomReply, 'received', 'text');
+            }, 1000);
+        }
+        
+        function sendLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    position => {
+                        const latitude = position.coords.latitude;
+                        const longitude = position.coords.longitude;
+                        addMessage('My current location:', 'sent', 'location', {
+                            lat: latitude,
+                            lng: longitude,
+                            address: '123 Business Ave, Downtown'
+                        });
+                    },
+                    error => {
+                        alert('Unable to retrieve your location. Please ensure location services are enabled.');
+                    }
+                );
+            } else {
+                alert('Geolocation is not supported by this browser.');
+            }
+        }
+        
+        function sendFile(file) {
+            const fileType = getFileType(file.name);
+            addMessage(`Sent a ${fileType} file`, 'sent', 'file', {
+                name: file.name,
+                size: formatFileSize(file.size),
+                type: fileType
+            });
+        }
+        
+        function addMessage(content, type, messageType, metadata = {}) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            
+            let messageContent = '';
+            
+            if (messageType === 'text') {
+                messageContent = `<p>${content}</p>`;
+            } else if (messageType === 'file') {
+                const iconClass = getFileIconClass(metadata.type);
+                const iconColor = getFileIconColor(metadata.type);
+                
+                messageContent = `
+                    <p>${content}</p>
+                    <div class="file-message">
+                        <i class="${iconClass} file-icon" style="color: ${iconColor};"></i>
+                        <div class="file-info">
+                            <div class="file-name">${metadata.name}</div>
+                            <div class="file-size">${metadata.size}</div>
+                        </div>
+                        <button class="download-btn"><i class="fas fa-download"></i></button>
+                    </div>
+                `;
+            } else if (messageType === 'location') {
+                messageContent = `
+                    <p>${content}</p>
+                    <div class="location-message">
+                        <i class="fas fa-map-marker-alt location-icon" style="color: #e74c3c;"></i>
+                        <span>${metadata.address}</span>
+                    </div>
+                `;
+            }
+            
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            messageContent += `<div class="message-time">${time}</div>`;
+            
+            messageDiv.innerHTML = messageContent;
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+        
+        function getFileType(filename) {
+            const extension = filename.split('.').pop().toLowerCase();
+            if (['jpg', 'jpeg', 'png', 'gif', 'bmp'].includes(extension)) return 'image';
+            if (extension === 'pdf') return 'pdf';
+            if (['doc', 'docx'].includes(extension)) return 'docx';
+            if (['xls', 'xlsx'].includes(extension)) return 'xlsx';
+            return 'file';
+        }
+        
+        function getAcceptAttribute(fileType) {
+            switch(fileType) {
+                case 'image': return 'image/*';
+                case 'pdf': return '.pdf';
+                case 'docx': return '.doc,.docx';
+                case 'xlsx': return '.xls,.xlsx';
+                default: return '*';
+            }
+        }
+        
+        function getFileIconClass(fileType) {
+            switch(fileType) {
+                case 'image': return 'fas fa-file-image';
+                case 'pdf': return 'fas fa-file-pdf';
+                case 'docx': return 'fas fa-file-word';
+                case 'xlsx': return 'fas fa-file-excel';
+                default: return 'fas fa-file';
+            }
+        }
+        
+        function getFileIconColor(fileType) {
+            switch(fileType) {
+                case 'image': return '#3498db';
+                case 'pdf': return '#e74c3c';
+                case 'docx': return '#2980b9';
+                case 'xlsx': return '#2ecc71';
+                default: return '#7f8c8d';
+            }
+        }
+        
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+    </script>
+</body>
+</html>
